@@ -43,7 +43,6 @@ import javax.net.ssl.SSLContext
 class TokenExchangeAuthenticationPlugin(
     private val tokenExchangeClient: TokenExchangeClient,
 ) : TokenExchangeAuthentication {
-
     @PluginProperty(key = "tokenEndpoint", secret = false, required = true)
     lateinit var tokenEndpoint: URI
 
@@ -96,15 +95,16 @@ class TokenExchangeAuthenticationPlugin(
 
             logger.debug { "Exchanging a new JWT via Keycloak token-exchange for audience '$audience'" }
 
-            val response = tokenExchangeClient.exchangeToken(
-                TokenExchangeConfig(
-                    tokenEndpoint = tokenEndpoint,
-                    clientId = clientId,
-                    clientSecret = clientSecret,
-                    audience = audience,
-                    scope = scope,
+            val response =
+                tokenExchangeClient.exchangeToken(
+                    TokenExchangeConfig(
+                        tokenEndpoint = tokenEndpoint,
+                        clientId = clientId,
+                        clientSecret = clientSecret,
+                        audience = audience,
+                        scope = scope,
+                    ),
                 )
-            )
 
             return CachedAccessToken(response.accessToken!!, response.expiresIn)
                 .also { cachedAccessToken = it }

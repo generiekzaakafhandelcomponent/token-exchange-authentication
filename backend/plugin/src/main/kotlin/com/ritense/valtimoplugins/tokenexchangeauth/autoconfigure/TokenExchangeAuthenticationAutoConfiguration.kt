@@ -27,7 +27,6 @@ import org.springframework.web.client.RestClient
 
 @AutoConfiguration
 class TokenExchangeAuthenticationAutoConfiguration {
-
     @Bean
     @ConditionalOnMissingBean(TokenExchangeClient::class)
     fun tokenExchangeClient(restClientBuilder: RestClient.Builder): TokenExchangeClient =

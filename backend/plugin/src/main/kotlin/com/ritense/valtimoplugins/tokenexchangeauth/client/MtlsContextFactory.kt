@@ -28,31 +28,36 @@ import javax.net.ssl.TrustManagerFactory
  * file on disk.
  */
 object MtlsContextFactory {
-
     fun createFromKeystore(
         keystorePath: String,
         keystoreSecret: String,
         truststorePath: String?,
         truststoreSecret: String?,
     ): SSLContext {
-        val keyStore = KeyStore.getInstance("jks").apply {
-            FileInputStream(keystorePath).use { load(it, keystoreSecret.toCharArray()) }
-        }
-        val keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply {
-            init(keyStore, keystoreSecret.toCharArray())
-        }
+        val keyStore =
+            KeyStore.getInstance("jks").apply {
+                FileInputStream(keystorePath).use { load(it, keystoreSecret.toCharArray()) }
+            }
+        val keyManagerFactory =
+            KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply {
+                init(keyStore, keystoreSecret.toCharArray())
+            }
 
-        val trustManagers = truststorePath?.let { path ->
-            require(!truststoreSecret.isNullOrBlank()) {
-                "truststoreSecret is required when truststorePath is configured"
+        val trustManagers =
+            truststorePath?.let { path ->
+                require(!truststoreSecret.isNullOrBlank()) {
+                    "truststoreSecret is required when truststorePath is configured"
+                }
+                val trustStore =
+                    KeyStore.getInstance("jks").apply {
+                        FileInputStream(path).use { load(it, truststoreSecret.toCharArray()) }
+                    }
+                TrustManagerFactory
+                    .getInstance(TrustManagerFactory.getDefaultAlgorithm())
+                    .apply {
+                        init(trustStore)
+                    }.trustManagers
             }
-            val trustStore = KeyStore.getInstance("jks").apply {
-                FileInputStream(path).use { load(it, truststoreSecret.toCharArray()) }
-            }
-            TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
-                init(trustStore)
-            }.trustManagers
-        }
 
         return SSLContext.getInstance("TLS").apply {
             init(keyManagerFactory.keyManagers, trustManagers, null)

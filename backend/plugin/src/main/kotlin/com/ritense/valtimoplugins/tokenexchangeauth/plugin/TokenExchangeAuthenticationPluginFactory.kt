@@ -29,7 +29,5 @@ class TokenExchangeAuthenticationPluginFactory(
     pluginService: PluginService,
     private val tokenExchangeClient: TokenExchangeClient,
 ) : PluginFactory<TokenExchangeAuthenticationPlugin>(pluginService) {
-
-    override fun create(): TokenExchangeAuthenticationPlugin =
-        TokenExchangeAuthenticationPlugin(tokenExchangeClient)
+    override fun create(): TokenExchangeAuthenticationPlugin = TokenExchangeAuthenticationPlugin(tokenExchangeClient)
 }
